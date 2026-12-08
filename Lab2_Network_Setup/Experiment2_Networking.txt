@@ -1,0 +1,291 @@
+==========================================================
+EXPERIMENT 2: SMALL COMPUTER NETWORKS AND NETWORKING COMMANDS
+==========================================================
+
+(The topology picture is in topology.png, and also inside
+Experiment2_Networking.html. A .txt file cannot hold images.)
+
+AIM
+---
+(a) Set up a small wired and wireless network of 2 to 4 computers using a
+    Hub / Switch / Access Point. This includes installing LAN cards,
+    preparing cables, installing and configuring an Access Point, assigning
+    unique IP addresses and using the ping utility.
+    Hands on with: ping, pathping, ipconfig/ifconfig, arp, netstat, nbtstat,
+    nslookup, route, traceroute/tracert, nmap.
+(b) Switch and Router configuration using Cisco Packet Tracer, and Switch
+    Port Assignment.
+
+
+----------------------------------------------------------
+BASIC TERMS (EASY DEFINITIONS)
+----------------------------------------------------------
+Network   : Two or more computers connected so they can share data.
+LAN       : Local Area Network. A small network in one room or building.
+Hub       : Sends every incoming message out of ALL ports (dumb, slow,
+            causes collisions).
+Switch    : Learns which computer is on which port and sends data only to
+            the right port (smart, faster).
+Router    : Connects different networks (for example LAN to Internet).
+Access Point (AP): Lets wireless devices join a wired network over Wi-Fi.
+NIC / LAN card : The card inside a computer that gives it a network port.
+IP address: The logical address of a computer, e.g. 192.168.1.1.
+Subnet mask: Tells which part of the IP is the network and which is the host,
+            e.g. 255.255.255.0.
+Default gateway: The router's IP. Computers send traffic for other networks
+            to it.
+MAC address: The unique hardware address of a NIC (burned in by the maker).
+SSID      : The name of a Wi-Fi network.
+VLAN      : A way to split one switch into separate virtual networks.
+Straight-through cable: Connects different devices (PC to switch).
+Crossover cable: Connects similar devices (PC to PC, switch to switch).
+
+
+----------------------------------------------------------
+PART (a): WIRED NETWORK (CISCO PACKET TRACER)
+----------------------------------------------------------
+STEP 1: Connect devices using Ethernet
+  1. Place one 2960-24TT switch and three PC-PT (PC0, PC1, PC2).
+  2. Use "Copper Straight-Through" cables. Connect each PC's FastEthernet0
+     to a switch port (Fa0/1, Fa0/2, Fa0/3).
+  3. Wait until all link lights turn green.
+  (See topology.png: Switch0 connected to PC0, PC1, PC2.)
+
+STEP 2: Assign IP addresses
+  Click a PC -> Desktop -> IP Configuration -> Static.
+
+     Device   IP Address     Subnet Mask
+     PC0      192.168.1.1    255.255.255.0
+     PC1      192.168.1.2    255.255.255.0
+     PC2      192.168.1.3    255.255.255.0
+
+STEP 3: Test with ping
+  On PC0: Desktop -> Command Prompt
+     ping 192.168.1.2
+     ping 192.168.1.3
+  Expected: 4 replies, 0% loss. (The first ping may time out because the
+  computer is still learning the MAC address with ARP.)
+
+
+----------------------------------------------------------
+PART (a): WIRELESS NETWORK (ACCESS POINT)
+----------------------------------------------------------
+  1. Add an Access-Point-PT and connect it to the switch with a
+     straight-through cable.
+  2. Open the AP -> Config -> Port 1: set SSID (e.g. LabWiFi),
+     Authentication WPA2-PSK, and enter a passphrase.
+  3. Add a laptop (or a PC with the WMP300N wireless card: switch it off,
+     swap the module, switch it on).
+  4. Laptop -> Config -> Wireless0: enter the same SSID and passphrase.
+  5. Give it a unique IP, e.g. 192.168.1.4 / 255.255.255.0, then ping the
+     wired PCs.
+
+Real hardware notes:
+  - Install the LAN card (NIC) in a PCI/PCIe slot, then install its driver.
+  - Cable preparation: strip the cable, arrange wires in T568B order
+    (orange-white, orange, green-white, blue, blue-white, green,
+    brown-white, brown), insert into an RJ-45 connector, crimp it, and
+    test it with a cable tester.
+
+
+----------------------------------------------------------
+NETWORK COMMANDS: SIMPLE DEFINITIONS AND EXAMPLES
+----------------------------------------------------------
+Run these in Command Prompt (Windows) or Terminal (Linux). Packet Tracer
+supports only some of them (ping, ipconfig, arp, netstat, nslookup, tracert).
+
+1) PING
+   What it is : Checks whether another computer can be reached. It sends a
+                small message and waits for a reply. Think of it as
+                "knocking on the door to see if anyone is home".
+   Shows      : Reply or timeout, and the time taken (ms).
+   Examples   : ping 192.168.1.2
+                ping -t 8.8.8.8      (Windows: keeps pinging until Ctrl+C)
+                ping -c 4 8.8.8.8    (Linux: send 4 pings)
+   Meaning    : "Reply from..." = reachable.
+                "Request timed out" = no reply (cable, IP, firewall issue).
+
+2) PATHPING (Windows only)
+   What it is : A mix of ping and tracert. It shows each router on the way
+                and how many packets are lost at each one.
+   Example    : pathping 8.8.8.8
+   Use it     : To find which hop is causing packet loss. It takes a while.
+
+3) IPCONFIG (Windows) / IFCONFIG or "ip a" (Linux)
+   What it is : Shows this computer's network settings: IP address, subnet
+                mask, default gateway, and MAC address.
+   Examples   : ipconfig
+                ipconfig /all        (adds MAC address, DNS, DHCP details)
+                ipconfig /release and ipconfig /renew  (get a new IP
+                                                         from DHCP)
+                ifconfig  or  ip a   (Linux)
+
+4) ARP (Address Resolution Protocol)
+   What it is : Shows the table that links IP addresses to MAC addresses on
+                your local network. Computers use it to find the hardware
+                address of a neighbour.
+   Examples   : arp -a               (show the table)
+                arp -d *             (clear it)
+   Tip        : Ping a computer first, then run arp -a to see its MAC.
+
+5) NETSTAT (Network Statistics)
+   What it is : Shows active connections and the ports your computer is
+                listening on.
+   Examples   : netstat -an          (all connections, numbers only)
+                netstat -r           (routing table)
+                netstat -s           (statistics per protocol)
+                netstat -b           (Windows: which program owns each
+                                       connection, needs admin)
+   States     : LISTENING = waiting for connections,
+                ESTABLISHED = connected, TIME_WAIT = closing.
+
+6) NBTSTAT (Windows only)
+   What it is : Shows NetBIOS names. NetBIOS is an old way for Windows
+                computers to find each other by name.
+   Examples   : nbtstat -n           (names on this computer)
+                nbtstat -A 192.168.1.2   (names of a remote computer by IP)
+                nbtstat -c           (name cache)
+
+7) NSLOOKUP
+   What it is : Asks a DNS server to turn a name into an IP (or an IP into
+                a name). DNS is the Internet's "phone book".
+   Examples   : nslookup google.com        (name -> IP)
+                nslookup 8.8.8.8           (IP -> name, reverse lookup)
+                nslookup google.com 8.8.8.8  (use a chosen DNS server)
+
+8) ROUTE
+   What it is : Shows or changes the routing table, which tells the computer
+                where to send traffic for each destination.
+   Examples   : route print          (Windows: show table)
+                route -n             (Linux: show table)
+                route add 10.0.0.0 mask 255.255.255.0 192.168.1.254
+                                     (Windows: add a route)
+   Meaning    : 0.0.0.0 is the default route (used when nothing else matches).
+
+9) TRACERT (Windows) / TRACEROUTE (Linux)
+   What it is : Shows every router (hop) a packet passes through to reach a
+                destination, with the time at each hop.
+   Examples   : tracert google.com
+                traceroute google.com
+   Meaning    : "* * *" = that hop did not reply (often blocked, not always
+                a fault). Useful to find where a connection breaks.
+
+10) NMAP (Network Mapper, install separately)
+   What it is : A scanner that finds computers on a network and checks which
+                ports are open on them.
+   Examples   : nmap 192.168.1.2           (scan one host)
+                nmap 192.168.1.0/24        (scan the whole subnet)
+                nmap -p 1-100 192.168.1.2  (scan ports 1 to 100)
+                nmap -sV 192.168.1.2       (detect service versions)
+                nmap -O 192.168.1.2        (guess the operating system)
+   WARNING    : Scan only your own lab machines or ones you have permission
+                to test. Scanning others can be illegal.
+
+QUICK COMPARISON
+   ping       -> is it reachable?
+   tracert    -> which path does it take?
+   ipconfig   -> what are MY settings?
+   arp        -> which MAC belongs to which IP?
+   netstat    -> what connections/ports are open on MY computer?
+   nslookup   -> what is the IP of this name?
+   route      -> where does my traffic go?
+   nbtstat    -> NetBIOS names (Windows)
+   nmap       -> what is on the network and which ports are open?
+
+
+----------------------------------------------------------
+PART (b): SWITCH AND ROUTER CONFIGURATION (PACKET TRACER)
+----------------------------------------------------------
+TOPOLOGY
+  PC0, PC1 -> Switch0 (Fa0/1, Fa0/2) -> Router0 (Gig0/0)
+  Router0 (Gig0/1) -> Switch1 -> PC2
+  Use straight-through cables between switch and router.
+
+     Network                 Subnet            Router gateway
+     LAN 1 (PC0, PC1)        192.168.1.0/24    192.168.1.254
+     LAN 2 (PC2)             192.168.2.0/24    192.168.2.254
+
+  PC IPs: PC0 192.168.1.1, PC1 192.168.1.2 (gateway 192.168.1.254)
+          PC2 192.168.2.1 (gateway 192.168.2.254)
+
+ROUTER CONFIGURATION
+  enable                              <- go to privileged mode
+  configure terminal                  <- go to configuration mode
+  hostname R1                         <- name the router
+  interface gigabitEthernet0/0        <- select the LAN 1 port
+   ip address 192.168.1.254 255.255.255.0
+   no shutdown                        <- turn the port on
+   exit
+  interface gigabitEthernet0/1        <- select the LAN 2 port
+   ip address 192.168.2.254 255.255.255.0
+   no shutdown
+   exit
+  end
+  write memory                        <- save the configuration
+  show ip interface brief             <- check interfaces are up
+  show ip route                       <- check the routing table
+
+SWITCH CONFIGURATION AND PORT ASSIGNMENT
+  enable
+  configure terminal
+  hostname SW1
+  ! Management IP so you can reach the switch itself
+  interface vlan 1
+   ip address 192.168.1.250 255.255.255.0
+   no shutdown
+   exit
+  ip default-gateway 192.168.1.254
+  ! Port assignment: put ports into VLANs
+  vlan 10
+   name SALES
+  vlan 20
+   name HR
+  interface fastEthernet0/1
+   switchport mode access             <- port connects to one PC
+   switchport access vlan 10          <- assign port to VLAN 10
+  interface fastEthernet0/2
+   switchport mode access
+   switchport access vlan 20
+  ! Optional: port security (allow only 1 MAC on the port)
+  interface fastEthernet0/1
+   switchport port-security
+   switchport port-security maximum 1
+   switchport port-security violation shutdown
+  end
+  write memory
+  show vlan brief                     <- which port is in which VLAN
+  show interfaces status              <- port up/down, speed
+  show mac address-table              <- MAC addresses learned per port
+  show running-config                 <- full current configuration
+
+NOTE: PCs in different VLANs cannot ping each other without a router
+(inter-VLAN routing). For the basic lab, keep all PCs in VLAN 1 or put them
+in the same VLAN.
+
+COMMAND MEANINGS
+  enable                : enter privileged mode (more commands allowed)
+  configure terminal    : enter configuration mode
+  hostname              : give the device a name
+  interface <port>      : select a port to configure
+  ip address            : set the IP address and mask of that port
+  no shutdown           : turn the port on (router ports are off by default)
+  write memory          : save settings so they survive a reboot
+  switchport mode access: port carries one VLAN, for end devices (PCs)
+  switchport access vlan: assign the port to a VLAN
+  show ...              : display information (does not change anything)
+
+VERIFICATION
+  - From PC0: ping 192.168.1.254 (gateway), then ping 192.168.2.1 (PC across
+    the router).
+  - Router: "show ip route" should list both networks with code C
+    (connected).
+  - Switch: "show mac address-table" should list each PC on its port.
+
+
+----------------------------------------------------------
+RESULT
+----------------------------------------------------------
+A small wired and wireless network was set up, IP addresses were assigned,
+connectivity was verified using ping, the networking commands were practised,
+and the switch and router were configured in Cisco Packet Tracer with switch
+port assignment.
